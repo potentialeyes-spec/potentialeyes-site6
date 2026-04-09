@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — potential.eyes 스토리텔러 어드민</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/editorial.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+  <!-- ══ LOGIN SCREEN ══ -->
+  <div class="admin-login" id="adminLogin">
+    <div class="login-container">
+      <div class="login-header">
+        <img src="images/logo.png" alt="potential.eyes" class="login-logo">
+        <h1 class="login-title">관리자 모드</h1>
+        <p class="login-sub">스토리텔러 어드민 접근 권한 확인</p>
+      </div>
+      <form class="login-form" id="loginForm">
+        <div class="login-field">
+          <label for="loginId">아이디</label>
+          <input type="text" id="loginId" placeholder="아이디를 입력하세요" autocomplete="username">
+        </div>
+        <div class="login-field">
+          <label for="loginPw">비밀번호</label>
+          <input type="password" id="loginPw" placeholder="비밀번호를 입력하세요" autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-btn">로그인</button>
+        <div class="login-error" id="loginError" style="display:none;"></div>
+      </form>
+      <div class="login-footer">
+        <a href="index.html" class="login-back">← 메인 사이트로 돌아가기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN TOP BAR ══ -->
+  <header class="admin-topbar" id="adminTopbar" style="display:none;">
+    <div class="admin-topbar-inner">
+      <div class="atb-left">
+        <img src="images/logo.png" alt="potential.eyes" class="atb-logo">
+        <span class="atb-tag">STORYTELLER ADMIN</span>
+      </div>
+      <div class="atb-right">
+        <button class="atb-btn" id="previewBtn">← 웹사이트 미리보기</button>
+        <div class="atb-user" id="adminUserName">◎ storyteller</div>
+        <button class="atb-btn atb-btn--logout" id="logoutBtn">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ ADMIN LAYOUT ══ -->
+  <div class="admin-layout" id="adminLayout" style="display:none;">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <nav class="admin-nav">
+        <a href="#" class="anav-item anav-item--active" data-tab="drafts">
+          <span class="anav-icon">◈</span> 고객 초안 관리
+        </a>
+        <a href="#" class="anav-item" data-tab="stories">
+          <span class="anav-icon">◈</span> 스토리 작성·게재
+        </a>
+        <a href="#" class="anav-item" data-tab="pilots">
+          <span class="anav-icon">◈</span> 파일럿 관리
+        </a>
+        <a href="#" class="anav-item" data-tab="members">
+          <span class="anav-icon">◈</span> 멤버십 신청 관리
+        </a>
+        <a href="#" class="anav-item" data-tab="newsletter">
+          <span class="anav-icon">◈</span> 뉴스레터 구독자
+        </a>
+        <a href="#" class="anav-item" data-tab="programs">
+          <span class="anav-icon">◈</span> Trigger Lab 관리
+        </a>
+        <a href="#" class="anav-item anav-item--master" data-tab="accounts" style="display:none;">
+          <span class="anav-icon">◈</span> 관리자 계정 관리
+        </a>
+        <div class="anav-divider"></div>
+        <a href="index.html" class="anav-item anav-item--back">
+          <span class="anav-icon">←</span> 메인 사이트
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+      <!-- ── TAB: 고객 초안 관리 ── -->
+      <div class="admin-tab" id="tab-drafts">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">고객 초안 관리</h1>
+          <p class="admin-tab-sub">고객이 입력한 파일럿 초안을 검토하고 정식 스토리로 발전시킵니다.</p>
+        </div>
+
+        <div class="admin-filter-bar">
+          <button class="adm-filter adm-filter--active" data-filter="all">전체</button>
+          <button class="adm-filter" data-filter="pending">검토 대기</button>
+          <button class="adm-filter" data-filter="in_review">검토 중</button>
+          <button class="adm-filter" data-filter="published">게재 완료</button>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="draftsTable">
+            <thead>
+              <tr>
+                <th>제출일</th>
+                <th>도메인</th>
+                <th>가능성 확신 (요약)</th>
+                <th>연락처</th>
+                <th>상태</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="draftsBody">
+              <tr class="admin-loading-row"><td colspan="6">데이터를 불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── TAB: 스토리 작성·게재 ── -->
+      <div class="admin-tab" id="tab-stories" style="display:none">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">스토리 작성 & 게재</h1>
+          <p class="admin-tab-sub">스토리텔러가 고객 초안을 바탕으로 정식 스토리를 작성하고 웹사이트에 게재합니다.</p>
+          <button class="btn-launch btn-launch--sm" id="newStoryBtn">+ 새 스토리 작성</button>
+        </div>
+
+        <!-- Story List -->
+        <div class="admin-story-list" id="storyList">
+          <div class="admin-loading-row">스토리를 불러오는 중…</div>
+        </div>
+      </div>
+
+      <!-- ── TAB: 파일럿 관리 ── -->
+      <div class="admin-tab" id="tab-pilots" style="display:none">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">파일럿 관리</h1>
+          <p class="admin-tab-sub">파일럿 카드뉴스 링크를 등록하면 메인 사이트 PILOTS 섹션에 즉시 게시됩니다.</p>
+          <button class="btn-launch btn-launch--sm" id="newPilotBtn">+ 새 파일럿 등록</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="pilotsTable">
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>제목</th>
+                <th>도메인</th>
+                <th>카드뉴스</th>
+                <th>상태</th>
+                <th>파일럿 단계</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="pilotsBody">
+              <tr class="admin-loading-row"><td colspan="7">데이터를 불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── TAB: 멤버십 신청 관리 ── -->
+      <div class="admin-tab" id="tab-members" style="display:none">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">멤버십 신청 관리</h1>
+          <p class="admin-tab-sub">가반사 멤버십 신청자를 검토하고 승인합니다.</p>
+        </div>
+        <div class="admin-filter-bar">
+          <button class="adm-filter adm-filter--active" data-filter="all">전체</button>
+          <button class="adm-filter" data-filter="pending">승인 대기</button>
+          <button class="adm-filter" data-filter="approved">승인 완료</button>
+          <button class="adm-filter" data-filter="rejected">반려</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="membersTable">
+            <thead>
+              <tr>
+                <th>신청일</th>
+                <th>이름</th>
+                <th>이메일</th>
+                <th>역할</th>
+                <th>플랜</th>
+                <th>상태</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="membersBody">
+              <tr class="admin-loading-row"><td colspan="7">데이터를 불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── TAB: 뉴스레터 구독자 관리 ── -->
+      <div class="admin-tab" id="tab-newsletter" style="display:none">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">뉴스레터 구독자 관리</h1>
+          <p class="admin-tab-sub">「가능성에 반응하는 사람들의 이야기」 뉴스레터 구독자를 관리합니다.</p>
+        </div>
+        <!-- 구독자 통계 -->
+        <div class="nl-admin-stats" id="nlAdminStats" style="display:flex;gap:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap;"></div>
+        <div class="admin-filter-bar">
+          <button class="adm-filter adm-filter--active" data-filter="all">전체</button>
+          <button class="adm-filter" data-filter="active">구독 중</button>
+          <button class="adm-filter" data-filter="unsubscribed">구독 해지</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="newsletterTable">
+            <thead>
+              <tr>
+                <th>구독일</th>
+                <th>이메일</th>
+                <th>이름</th>
+                <th>경로</th>
+                <th>상태</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="newsletterBody">
+              <tr class="admin-loading-row"><td colspan="6">불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- 발송 내역 -->
+        <div class="admin-tab-header" style="margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--cream-dark)">
+          <h2 class="admin-tab-title" style="font-size:1.2rem">뉴스레터 발송 내역</h2>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="nlSendsTable">
+            <thead>
+              <tr>
+                <th>발송일</th>
+                <th>제목</th>
+                <th>수신자 수</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="nlSendsBody">
+              <tr class="admin-loading-row"><td colspan="4">불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── TAB: TRIGGER LAB 프로그램 관리 ── -->
+      <div class="admin-tab" id="tab-programs" style="display:none">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">Trigger Lab 프로그램 관리</h1>
+          <p class="admin-tab-sub">PILOT-Trigger Lab. 코호트 프로그램을 등록하고 관리합니다.</p>
+        </div>
+        <div class="admin-actions">
+          <button class="adm-primary-btn" id="newProgramBtn">+ 새 프로그램 등록</button>
+        </div>
+        <!-- 프로그램 목록 카드 그리드 -->
+        <div class="prog-card-list" id="programCardList">
+          <div class="admin-loading-row" style="padding:2rem">프로그램 목록을 불러오는 중…</div>
+        </div>
+      </div>
+
+      <!-- ── TAB: 관리자 계정 관리 (마스터 전용) ── -->
+      <div class="admin-tab" id="tab-accounts" style="display:none">
+        <div class="admin-tab-header">
+          <h1 class="admin-tab-title">관리자 계정 관리</h1>
+          <p class="admin-tab-sub">가반사 스토리텔러 계정을 생성하고 관리합니다. (마스터 전용)</p>
+        </div>
+        <div class="admin-actions">
+          <button class="adm-primary-btn" id="newAccountBtn">+ 새 계정 생성</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="accountsTable">
+            <thead>
+              <tr>
+                <th>아이디</th>
+                <th>이름</th>
+                <th>권한</th>
+                <th>생성일</th>
+                <th>상태</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="accountsBody">
+              <tr class="admin-loading-row"><td colspan="6">데이터를 불러오는 중…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /admin-layout -->
+
+  <!-- ══ STORY EDITOR MODAL ══ -->
+  <div class="modal-overlay" id="storyEditorModal" role="dialog" aria-modal="true">
+    <div class="modal-paper modal-paper--wide" style="max-width:860px">
+      <button class="modal-close" id="storyEditorClose">✕</button>
+      <div class="sed-header">
+        <div class="mstage-kicker">STORYTELLER EDITOR</div>
+        <h2 class="mstage-title" id="sedTitle">새 스토리 작성</h2>
+      </div>
+      <div class="sed-form">
+        <input type="hidden" id="sedId">
+        <div class="mform-row">
+          <div class="mform-group" style="flex:2">
+            <label class="mform-label">스토리 제목 *</label>
+            <input class="mform-input" id="sedStoryTitle" type="text" placeholder="독자를 멈추게 하는 한 줄">
+          </div>
+          <div class="mform-group" style="flex:1">
+            <label class="mform-label">형식</label>
+            <select class="mform-input mform-select" id="sedFormat">
+              <option value="essay">에세이</option>
+              <option value="article">아티클</option>
+              <option value="sns">SNS 포스팅</option>
+            </select>
+          </div>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">리드 문장 (미리보기용 발췌) *</label>
+          <textarea class="mform-textarea" id="sedExcerpt" rows="2" placeholder="독자가 읽고 싶어질 한 두 문장"></textarea>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">본문 *</label>
+          <textarea class="mform-textarea" id="sedBody" rows="12" style="min-height:240px" placeholder="결론 → 근거 → 고객 상황 → 가치 변화 구조로 작성하세요.&#10;&#10;문단 구분은 빈 줄로 합니다."></textarea>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">대표 이미지 (썸네일)</label>
+          <div class="image-upload-area">
+            <input type="text" class="mform-input" id="sedThumbnail" placeholder="이미지 URL을 입력하거나 아래 버튼으로 업로드">
+            <div class="image-upload-buttons">
+              <button type="button" class="btn-upload" id="sedUploadBtn">이미지 업로드</button>
+              <input type="file" id="sedImageFile" accept="image/*" style="display:none">
+              <span class="upload-hint">또는 이미지 URL 직접 입력 (권장: 1200x630px)</span>
+            </div>
+            <div class="image-preview" id="sedImagePreview" style="display:none">
+              <img id="sedPreviewImg" src="" alt="미리보기">
+              <button type="button" class="btn-remove-image" id="sedRemoveImage">✕ 이미지 제거</button>
+            </div>
+          </div>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group" style="flex:1">
+            <label class="mform-label">작성자 (의뢰자 이름·역할)</label>
+            <input class="mform-input" id="sedAuthor" type="text" placeholder="예: 이수진 — 1인 제조업 컨설턴트">
+          </div>
+          <div class="mform-group" style="flex:1">
+            <label class="mform-label">파일럿 결과 한 줄</label>
+            <input class="mform-input" id="sedOutcome" type="text" placeholder="예: 파일럿 완료 후 연간 계약 체결">
+          </div>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group" style="flex:1">
+            <label class="mform-label">연결 파일럿 ID</label>
+            <input class="mform-input" id="sedPilotRef" type="text" placeholder="예: p001">
+          </div>
+          <div class="mform-group" style="flex:1">
+            <label class="mform-label">게재 상태</label>
+            <select class="mform-input mform-select" id="sedStatus">
+              <option value="draft">초안 (미게재)</option>
+              <option value="published">게재</option>
+            </select>
+          </div>
+        </div>
+        <div class="sed-actions">
+          <button class="btn-launch" id="sedSaveBtn">저장 & 게재 →</button>
+          <button class="btn-text-secondary" id="sedCancelBtn">취소</button>
+          <span class="sed-save-status" id="sedSaveStatus"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PILOT EDITOR MODAL ══ -->
+  <div class="modal-overlay" id="pilotEditorModal" role="dialog" aria-modal="true">
+    <div class="modal-paper modal-paper--wide" style="max-width:860px">
+      <button class="modal-close" id="pilotEditorClose">✕</button>
+      <div class="sed-header">
+        <div class="mstage-kicker">PILOT EDITOR</div>
+        <h2 class="mstage-title" id="pilotEdTitle">새 파일럿 등록</h2>
+      </div>
+      <div class="sed-form">
+        <input type="hidden" id="pilotEdId">
+
+        <!-- 카드뉴스 링크 (최상단 강조) -->
+        <div class="pilot-ed-cardnews-section">
+          <div class="mstage-kicker" style="margin-bottom:.5rem;">카드뉴스 연결</div>
+          <div class="mform-group">
+            <label class="mform-label">🔗 카드뉴스 게시용 링크 <span style="color:var(--dark-green);font-size:.75rem;">(공유 링크를 그대로 붙여넣기)</span></label>
+            <input class="mform-input pilot-ed-highlight" id="pilotEdCardNewsUrl" type="url" placeholder="https://… 공유 링크를 붙여넣으면 PILOTS 섹션에 카드뉴스로 게시됩니다">
+          </div>
+          <!-- 썸네일 업로드 섹션 -->
+          <div class="prog-upload-spec" style="margin-bottom:.75rem;">
+            <span class="prog-upload-spec-icon">📐</span>
+            <div>
+              <strong>썸네일 이미지</strong>: 권장 600×400px (3:2) · JPG/PNG/WebP · 최대 5MB<br>
+              <span style="font-size:.72rem;color:var(--mid-gray)">파일 업로드 또는 URL 직접 입력. 카드뉴스 URL이 있으면 우선 표시됩니다.</span>
+            </div>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">썸네일 이미지 업로드 또는 URL</label>
+            <div class="image-upload-area">
+              <div class="image-upload-buttons">
+                <button type="button" class="btn-upload" id="pilotThumbUploadBtn">📁 파일 업로드</button>
+                <input type="file" id="pilotThumbFile" accept="image/*" style="display:none">
+                <span class="upload-hint">JPG · PNG · WebP · 최대 5MB</span>
+              </div>
+              <input class="mform-input" id="pilotEdCardNewsThumbnail" type="url" placeholder="https://… 이미지 URL 직접 입력" style="margin-top:.5rem">
+              <div class="image-preview" id="pilotEdThumbPreview" style="display:none;margin-top:.6rem;">
+                <img id="pilotEdThumbImg" src="" alt="썸네일 미리보기" style="max-height:140px;width:auto;max-width:100%;">
+                <button type="button" class="btn-remove-image" id="pilotThumbRemoveBtn">✕ 제거</button>
+              </div>
+            </div>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">추가 썸네일 URL <span style="font-weight:400;color:var(--mid-gray)">(카드뉴스 썸네일 없을 때 대체)</span></label>
+            <input class="mform-input" id="pilotEdThumbnail" type="url" placeholder="https://…">
+          </div>
+        </div>
+
+        <!-- 기본 정보 -->
+        <div class="prog-ed-section-title" style="margin-top:1.5rem">기본 정보</div>
+        <div class="mform-row">
+          <div class="mform-group" style="flex:3">
+            <label class="mform-label">파일럿 제목 *</label>
+            <input class="mform-input" id="pilotEdName" type="text" placeholder="파일럿 제목을 입력하세요">
+          </div>
+          <div class="mform-group" style="flex:2">
+            <label class="mform-label">부제목 / 한 줄 설명</label>
+            <input class="mform-input" id="pilotEdSubtitle" type="text" placeholder="파일럿을 한 문장으로">
+          </div>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">요약 (Excerpt)</label>
+          <textarea class="mform-textarea" id="pilotEdExcerpt" rows="2" placeholder="파일럿 요약 — 카드 하단에 표시됩니다"></textarea>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">도메인</label>
+            <select class="mform-input mform-select" id="pilotEdDomain">
+              <option value="tech">Tech</option>
+              <option value="social">Social</option>
+              <option value="creative">Creative</option>
+              <option value="business">Business</option>
+              <option value="edu">Education</option>
+              <option value="health">Healthcare</option>
+            </select>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">카테고리 (구분) <span style="color:var(--dark-green);font-size:.72rem">— 카드 배지 + 필터</span></label>
+            <select class="mform-input mform-select" id="pilotEdCategory">
+              <option value="">선택 안함</option>
+              <option value="B2B SaaS">B2B SaaS</option>
+              <option value="B2C Service">B2C Service</option>
+              <option value="Marketplace">Marketplace</option>
+              <option value="Platform">Platform</option>
+              <option value="D2C">D2C</option>
+              <option value="Subscription">Subscription</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="EdTech">EdTech</option>
+              <option value="FinTech">FinTech</option>
+              <option value="ESG/Impact">ESG/Impact</option>
+              <option value="AI/ML">AI/ML</option>
+              <option value="HardTech">HardTech</option>
+              <option value="Content">Content</option>
+              <option value="Community">Community</option>
+              <option value="GTM">GTM</option>
+              <option value="US Market">US Market</option>
+            </select>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">게시 상태</label>
+            <select class="mform-input mform-select" id="pilotEdStatus">
+              <option value="ACTIVE">ACTIVE (게시중)</option>
+              <option value="VERIFIED">VERIFIED (검증완료)</option>
+              <option value="CLOSED">CLOSED (종료)</option>
+              <option value="PENDING">PENDING (검토중)</option>
+            </select>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">파일럿 단계</label>
+            <select class="mform-input mform-select" id="pilotEdPilotStatus">
+              <option value="Waiting">Waiting (모집중)</option>
+              <option value="Reacting">Reacting (게시중)</option>
+              <option value="Opportunity">Opportunity (기회발생)</option>
+            </select>
+          </div>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">파일럿 날짜</label>
+            <input class="mform-input" id="pilotEdDate" type="text" placeholder="예: 2026-04-09">
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">참여자 수</label>
+            <input class="mform-input" id="pilotEdParticipantCount" type="number" min="0" value="0">
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">기간</label>
+            <input class="mform-input" id="pilotEdDuration" type="text" placeholder="예: 4주">
+          </div>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">형식</label>
+            <input class="mform-input" id="pilotEdFormat" type="text" placeholder="예: 온라인 / 하이브리드">
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">CSS 색상 클래스</label>
+            <select class="mform-input mform-select" id="pilotEdColorClass">
+              <option value="book-cover--ink">ink (짙은 흑)</option>
+              <option value="book-cover--navy">navy (네이비)</option>
+              <option value="book-cover--green">green (다크그린)</option>
+              <option value="book-cover--brown">brown (브라운)</option>
+              <option value="book-cover--rust">rust (러스트)</option>
+              <option value="book-cover--cream-dark">cream (크림)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 가설 & 결과 -->
+        <div class="prog-ed-section-title" style="margin-top:1.5rem">가설 & 결과</div>
+        <div class="mform-group">
+          <label class="mform-label">검증 가설</label>
+          <textarea class="mform-textarea" id="pilotEdHypothesis" rows="2" placeholder="이 파일럿이 검증하려는 가설"></textarea>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">결과 요약</label>
+          <textarea class="mform-textarea" id="pilotEdOutcome" rows="2" placeholder="파일럿 결과 요약"></textarea>
+        </div>
+
+        <!-- 공개 설정 -->
+        <div class="mform-row" style="align-items:center;gap:1.5rem;margin-top:.5rem">
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;">
+            <input type="checkbox" id="pilotEdFeatured" style="width:16px;height:16px;"> FEATURED 표시
+          </label>
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;">
+            <input type="checkbox" id="pilotEdPublished" checked style="width:16px;height:16px;"> 공개 (published)
+          </label>
+        </div>
+
+        <div class="sed-actions" style="margin-top:2rem">
+          <button class="btn-launch" id="pilotEdSaveBtn">저장 →</button>
+          <button class="btn-text-secondary" id="pilotEdCancelBtn">취소</button>
+          <span class="sed-save-status" id="pilotEdSaveStatus"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DRAFT REVIEW MODAL ══ -->
+  <div class="modal-overlay" id="draftReviewModal" role="dialog" aria-modal="true">
+    <div class="modal-paper modal-paper--wide" style="max-width:760px">
+      <button class="modal-close" id="draftReviewClose">✕</button>
+      <div class="mstage-kicker">DRAFT REVIEW</div>
+      <h2 class="mstage-title" id="drTitle">고객 초안 검토</h2>
+      <div id="drContent"></div>
+      <div class="dr-actions">
+        <button class="btn-launch btn-launch--sm" id="drToStoryBtn">이 초안으로 스토리 작성 →</button>
+        <button class="btn-text-secondary" id="drStatusBtn">상태 변경</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PROGRAM EDITOR MODAL ══ -->
+  <div class="modal-overlay" id="programEditorModal" role="dialog" aria-modal="true">
+    <div class="modal-paper modal-paper--wide" style="max-width:900px">
+      <button class="modal-close" id="programEditorClose">✕</button>
+      <div class="sed-header">
+        <div class="mstage-kicker">TRIGGER LAB EDITOR</div>
+        <h2 class="mstage-title" id="progEdTitle">새 프로그램 등록</h2>
+      </div>
+      <div class="sed-form">
+        <input type="hidden" id="progEdId">
+
+        <!-- 기본 정보 -->
+        <div class="prog-ed-section-title">기본 정보</div>
+        <div class="mform-row">
+          <div class="mform-group" style="flex:3">
+            <label class="mform-label">프로그램 제목 *</label>
+            <input class="mform-input" id="progEdTitle_" type="text" placeholder="예: US-GTM Trigger Lab">
+          </div>
+          <div class="mform-group" style="flex:1">
+            <label class="mform-label">코호트</label>
+            <input class="mform-input" id="progEdCohort" type="text" placeholder="예: Cohort #1">
+          </div>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">부제목 (한 줄 설명)</label>
+          <input class="mform-input" id="progEdSubtitle" type="text" placeholder="프로그램을 한 문장으로 설명">
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">코호트 카테고리 <span style="color:var(--dark-green);font-size:.72rem">— 웹 게시물 배지 표시</span></label>
+            <select class="mform-input mform-select" id="progEdCategory">
+              <option value="GTM">GTM</option>
+              <option value="Pilot Design">Pilot Design</option>
+              <option value="Validation">Validation</option>
+              <option value="Growth">Growth</option>
+              <option value="Investment">Investment</option>
+              <option value="US Market">US Market</option>
+              <option value="B2B SaaS">B2B SaaS</option>
+              <option value="B2C Service">B2C Service</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="EdTech">EdTech</option>
+              <option value="FinTech">FinTech</option>
+              <option value="ESG/Impact">ESG/Impact</option>
+              <option value="AI/ML">AI/ML</option>
+              <option value="Community">Community</option>
+            </select>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">상태</label>
+            <select class="mform-input mform-select" id="progEdStatus">
+              <option value="모집중">모집중</option>
+              <option value="모집마감">모집마감</option>
+              <option value="진행중">진행중</option>
+              <option value="완료">완료</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 썸네일 -->
+        <div class="prog-ed-section-title">썸네일 (카드 포스터)</div>
+        <!-- 규격 안내 -->
+        <div class="prog-upload-spec">
+          <span class="prog-upload-spec-icon">📐</span>
+          <div>
+            <strong>권장 규격</strong>: 가로 420px × 세로 300px (비율 7:5) · JPG / PNG / WebP · 최대 5MB<br>
+            <span style="font-size:.72rem;color:var(--mid-gray)">포스터·배너 이미지를 업로드하면 코호트 목록 왼쪽 썸네일로 표시됩니다. 이미지가 없으면 배경 색상으로 대체됩니다.</span>
+          </div>
+        </div>
+        <div class="mform-group" style="margin-top:.75rem">
+          <label class="mform-label">이미지 직접 업로드</label>
+          <div class="image-upload-area">
+            <div class="image-upload-buttons">
+              <button type="button" class="btn-upload" id="progThumbUploadBtn">📁 파일 선택</button>
+              <input type="file" id="progThumbFile" accept="image/*" style="display:none">
+              <span class="upload-hint">JPG · PNG · WebP · 최대 5MB · 권장 420×300px</span>
+            </div>
+            <div class="image-preview" id="progThumbPreview" style="display:none">
+              <img id="progThumbPreviewImg" src="" alt="썸네일 미리보기" style="max-height:150px;width:auto;">
+              <button type="button" class="btn-remove-image" id="progThumbRemoveBtn">✕ 이미지 제거</button>
+            </div>
+          </div>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">또는 이미지 URL 직접 입력</label>
+          <input class="mform-input" id="progEdThumbUrl" type="url" placeholder="https://example.com/image.jpg (업로드 후 자동 입력됩니다)">
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">썸네일 배경 색상 (이미지 없을 때)</label>
+            <input class="mform-input" id="progEdThumbColor" type="color" value="#1C2637">
+          </div>
+          <div class="mform-group" style="flex:3">
+            <label class="mform-label">대상</label>
+            <input class="mform-input" id="progEdTarget" type="text" placeholder="예: 미국 시장 진출 준비 중인 B2B SaaS 스타트업">
+          </div>
+        </div>
+
+        <!-- 일정 & 운영 -->
+        <div class="prog-ed-section-title">일정 & 운영</div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">일정</label>
+            <input class="mform-input" id="progEdSchedule" type="text" placeholder="예: 2025년 6월 2일 ~ 7월 25일">
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">기간</label>
+            <input class="mform-input" id="progEdDuration" type="text" placeholder="예: 8주">
+          </div>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">형식</label>
+            <select class="mform-input mform-select" id="progEdFormat">
+              <option value="온라인">온라인</option>
+              <option value="오프라인">오프라인</option>
+              <option value="하이브리드">하이브리드</option>
+            </select>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">참가비</label>
+            <input class="mform-input" id="progEdPrice" type="text" placeholder="예: ₩490,000">
+          </div>
+        </div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label">최대 인원</label>
+            <input class="mform-input" id="progEdMaxP" type="number" min="0" placeholder="0 (무제한)">
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">현재 신청 인원</label>
+            <input class="mform-input" id="progEdCurP" type="number" min="0" placeholder="0">
+          </div>
+        </div>
+
+        <!-- 신청 정보 -->
+        <div class="prog-ed-section-title">신청 정보</div>
+        <div class="mform-row">
+          <div class="mform-group" style="flex:3">
+            <label class="mform-label">신청 링크 URL</label>
+            <input class="mform-input" id="progEdApplyUrl" type="url" placeholder="https://... 또는 #join-program">
+          </div>
+          <div class="mform-group" style="flex:2">
+            <label class="mform-label">신청 마감일</label>
+            <input class="mform-input" id="progEdDeadline" type="text" placeholder="예: 2025년 5월 23일">
+          </div>
+        </div>
+
+        <!-- 내용 -->
+        <div class="prog-ed-section-title">프로그램 내용</div>
+        <div class="mform-group">
+          <label class="mform-label">프로그램 소개 *</label>
+          <textarea class="mform-textarea" id="progEdDesc" rows="5" placeholder="프로그램의 목적, 배경, 주요 내용을 설명합니다."></textarea>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">커리큘럼 (주차별 구성)</label>
+          <textarea class="mform-textarea" id="progEdCurriculum" rows="5" placeholder="Week 1~2: ...&#10;Week 3~4: ..."></textarea>
+        </div>
+        <div class="mform-group">
+          <label class="mform-label">태그 (쉼표 구분)</label>
+          <input class="mform-input" id="progEdTags" type="text" placeholder="예: GTM, 미국시장, B2B, SaaS, 파일럿설계">
+        </div>
+
+        <!-- 코칭진 -->
+        <div class="prog-ed-section-title">코칭진</div>
+        <div class="prog-upload-spec" style="margin-bottom:1rem">
+          <span class="prog-upload-spec-icon">👤</span>
+          <div>
+            <strong>코치 프로필 사진</strong>: 정방형(1:1) · JPG / PNG · 최대 2MB · 권장 200×200px<br>
+            <span style="font-size:.72rem;color:var(--mid-gray)">각 코치 row에서 개별 업로드하거나 이미지 URL을 직접 입력할 수 있습니다.</span>
+          </div>
+        </div>
+        <div id="progEdCoachList" class="prog-coach-editor">
+          <!-- 동적으로 생성 -->
+        </div>
+        <button type="button" class="adm-action-btn" id="progEdAddCoach" style="margin-top:.5rem">+ 코치 추가</button>
+
+        <!-- 공개 설정 -->
+        <div class="prog-ed-section-title">공개 설정</div>
+        <div class="mform-row">
+          <div class="mform-group">
+            <label class="mform-label" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="progEdFeatured" style="width:auto"> 주요 프로그램 (상단 강조)
+            </label>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label" style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+              <input type="checkbox" id="progEdPublished" checked style="width:auto"> 공개 (메인 페이지 노출)
+            </label>
+          </div>
+          <div class="mform-group">
+            <label class="mform-label">정렬 순서 (낮을수록 위)</label>
+            <input class="mform-input" id="progEdSortOrder" type="number" value="99" min="1">
+          </div>
+        </div>
+
+        <div class="sed-actions">
+          <button type="button" class="adm-primary-btn" id="progEdSaveBtn">저장하기</button>
+          <button type="button" class="adm-action-btn" id="progEdCancelBtn">취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/pe-data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
